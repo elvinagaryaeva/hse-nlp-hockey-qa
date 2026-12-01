@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "document_id": "iihf-rules",
+      "document_title": "Официальная книга правил ИИХФ",
+      "organization": "IIHF",
+      "document_version": "2026/27 — версия 1.0, июнь 2026",
+      "source_url": "https://drive.google.com/file/d/1HL06SPOniCReqKDHPfgXqrrsnw9chC4E/view",
+      "original_file_name": "Официальная книга правил ИИХФ.pdf",
+      "file_name": "iihf-rules.pdf",
+      "cover_markers": [
+        "2026/27",
+        "Версия 1.0",
+        "Июнь 2026"
+      ],
+      "page_count": 306,
+      "sha256": "cd15f69d3d34b9420ca860b5d25454d79c7596b29f6ddabdda34607441377b75",
+      "size_bytes": 11814104,
+      "toc_pages": [
+        13,
+        31
+      ]
+    },
+    {
+      "document_id": "khl-disciplinary",
+      "document_title": "Дисциплинарный регламент КХЛ",
+      "organization": "KHL",
+      "document_version": "с правками от 04.08.2026",
+      "source_url": "https://drive.google.com/file/d/1wEpaW0aYTnejCjmUrjFBKo3P2quugSoj/view",
+      "original_file_name": "Дисциплинарный регламент КХЛ.pdf",
+      "file_name": "khl-disciplinary.pdf",
+      "cover_markers": [
+        "04 августа 2026 года"
+      ],
+      "page_count": 93,
+      "sha256": "aff56ff6b55e6091e26654d078ba8705dd6e86b5df0fdbea7e2f78bbdbc29bf7",
+      "size_bytes": 1124143,
+      "toc_pages": [
+        2,
+        4
+      ]
+    },
+    {
+      "document_id": "khl-terms",
+      "document_title": "Регламент КХЛ. Термины, определения и сокращения",
+      "organization": "KHL",
+      "document_version": "с правками от 31.08.2026",
+      "source_url": "https://drive.google.com/file/d/1vhxgrheJmfOsS6IeeykxEaSGGGeDtQt_/view",
+      "original_file_name": "Регламент_КХЛ_Термины,_определения_и_сокращения.pdf",
+      "file_name": "khl-terms.pdf",
+      "cover_markers": [
+        "31 августа 2026 года"
+      ],
+      "page_count": 16,
+      "sha256": "4a277490095268e67e694f003258e5e3e6f1e1f583ca8d2a4c194a6e67061a57",
+      "size_bytes": 292375,
+      "toc_pages": null
+    },
+    {
+      "document_id": "khl-sport",
+      "document_title": "Спортивный регламент КХЛ",
+      "organization": "KHL",
+      "document_version": "с правками от 31.08.2026",
+      "source_url": "https://drive.google.com/file/d/1W7MByHBMg6ejwRNH9WATkRF5ESuGZ4a6/view",
+      "original_file_name": "Спортивный регламент КХЛ.pdf",
+      "file_name": "khl-sport.pdf",
+      "cover_markers": [
+        "31 августа 2026 года"
+      ],
+      "page_count": 96,
+      "sha256": "f1e8c17fb11ca6ef500cdbc999b4f061e9a7640330005857e48aa20f45d727c7",
+      "size_bytes": 1423669,
+      "toc_pages": [
+        2,
+        4
+      ]
+    }
+  ],
+  "terms": {
+    "file_name": "terms.jsonl",
+    "source_url": "https://drive.google.com/file/d/1gWkPzshecc-JhLvbGUKzCdygJ0nL76m4/view",
+    "sha256": "cad5eed50a6be9199781738f12893119a0cc5b156b6b9e5dabb6eff47ed849f9",
+    "size_bytes": 103925
+  }
+}
