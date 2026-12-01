@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "pdf_count": 4,
+  "total_pdf_pages": 511,
+  "pages_with_text": 511,
+  "pages_in_structured_corpus": 511,
+  "pages_with_confirmed_printed_number": 504,
+  "empty_pages": 0,
+  "structured_records": 613,
+  "chunks": 1033,
+  "positioned_pages": 86,
+  "chunk_chars": {
+    "min": 19,
+    "median": 1039,
+    "p90": 1938,
+    "max": 2000
+  },
+  "duplicate_chunk_groups": 0,
+  "glossary_entries": 124,
+  "glossary_entries_verified_unchanged": 122,
+  "glossary_entries_corrected": 2
+}
