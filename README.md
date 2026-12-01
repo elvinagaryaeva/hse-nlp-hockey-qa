@@ -6,6 +6,8 @@
 
 [Исходные файлы команды](https://drive.google.com/drive/folders/1xiFE_WtYOyuCmw27830g7QFNaQf8V36c) · [Таблица проектов](https://docs.google.com/spreadsheets/d/1BXCuNJe1EYaVzGKxhJxYNtIN68j3ohuy4p6WiOQHImI/edit) · [Документы КХЛ](https://www.khl.ru/official/documents/)
 
+Пайплайн корпуса, инструкции сборки и фактический отчёт доступны в [ветке `feature/ingestion`](https://github.com/some-1-else/hse-nlp-hockey-qa/tree/feature/ingestion).
+
 ## Начало работы
 
 1. Получите доступ к приватному репозиторию и папке Drive. Клонируйте репозиторий или используйте подготовленную локальную копию.
