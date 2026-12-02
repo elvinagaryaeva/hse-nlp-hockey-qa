@@ -359,12 +359,23 @@ class SeedBuilder:
         return seeds
 
 
-def extend_multihop(corpus: Corpus, per_stratum: dict[str, int]) -> list[dict]:
-    """Дополнительные сиды multihop с новыми id (`<страта>-x`), без повторов чанков набора.
-    Состояние выборки восстанавливается повторным построением основных сидов (детерминированно)."""
+def extend_multihop(corpus: Corpus, per_stratum: dict[str, int], existing: list[dict] | None = None) -> list[dict]:
+    """Дополнительные сиды multihop с новыми id (`<страта>-x`, затем `-x2`, `-x3`…), без повторов пар записей.
+    Состояние выборки восстанавливается повторным построением основных сидов (детерминированно);
+    пары из уже добавленных расширений (`existing`) тоже исключаются."""
     b = SeedBuilder(corpus)
     _build(b)
-    rng = _rng("multihop-extra")
+    seen = b.__dict__.setdefault("seen_unit_pairs", set())
+    rounds = 1
+    for s in existing or []:
+        if s["dataset_id"] == "multihop" and len(s.get("contexts", [])) == 2:
+            a, c = s["contexts"]
+            seen.add(("multihop", (corpus.chunks[a]["unit_id"], corpus.chunks[c]["unit_id"])))
+            tag = s["seed_id"].split(":")[1]
+            if "-x" in tag:
+                rounds = max(rounds, int(tag.split("-x")[1] or 1) + 1)
+    rng = _rng(f"multihop-extra{'' if rounds == 1 else rounds}")
+    suffix = "-x" if rounds == 1 else f"-x{rounds}"
     sources = {
         "cross_reference": lambda n: b.cross_reference_pairs(),
         "term_usage": lambda n: b.term_usage_pairs(),
@@ -373,7 +384,7 @@ def extend_multihop(corpus: Corpus, per_stratum: dict[str, int]) -> list[dict]:
     seeds = []
     for stratum, n in per_stratum.items():
         if n > 0:
-            seeds += b._pick_pairs(rng, sources[stratum](n), n, f"{stratum}-x", "multihop", stratum,
+            seeds += b._pick_pairs(rng, sources[stratum](n), n, f"{stratum}{suffix}", "multihop", stratum,
                                    allow_chunk_reuse=True)
     return seeds
 
@@ -390,4 +401,37 @@ def _build(b: SeedBuilder) -> list[dict]:
     seeds += b.single("factual", "factual")
     seeds += b.single("retrieval", "retrieval")
     seeds += b.hallucination()
+    return seeds
+
+def extend_seeds(corpus: Corpus, per_stratum: dict[str, int]) -> list[dict]:
+    """Дополнительные сиды для страт, где основные сиды израсходованы (догенерация до квоты).
+    Ключи: `scope/comparison`, `hallucination/near_miss`, `hallucination/false_premise`.
+    Новые id содержат суффикс `-x`, поэтому уже сгенерированные кандидаты не меняются."""
+    b = SeedBuilder(corpus)
+    _build(b)
+    seeds: list[dict] = []
+    for key, n in per_stratum.items():
+        if n <= 0:
+            continue
+        ds, stratum = key.split("/")
+        rng = _rng(f"{key}-extra")
+        if key == "scope/comparison":
+            # Лучшие по BM25 пары ИИХФ↔КХЛ; чанк можно взять повторно, но с новым партнёром.
+            ranked = [(a, c) for a, c, _ in b.scope_pairs(per_chunk=5)]
+            seeds += b._pick_pairs(rng, ranked, n, "comparison-x", "scope", "comparison",
+                                   {"target_organizations": ["IIHF", "KHL"]}, ordered=True,
+                                   allow_chunk_reuse=True)
+        elif ds == "hallucination" and stratum in ("near_miss", "false_premise"):
+            weights = {"iihf-rules": 0.5, "khl-sport": 0.25, "khl-disciplinary": 0.2, "khl-terms": 0.05}
+            plan = {d: int(round(n * w)) for d, w in weights.items()}
+            plan["iihf-rules"] += n - sum(plan.values())
+            for doc, k in plan.items():
+                for i, c in enumerate(b._take(rng, "hallucination", b.by_doc[doc], k)):
+                    seeds.append({
+                        "seed_id": f"hallucination:{stratum}-x:{doc}:{i:03d}",
+                        "dataset_id": "hallucination", "stratum": stratum, "question_type": stratum,
+                        "contexts": [c["chunk_id"]],
+                    })
+        else:
+            raise SystemExit(f"расширение сидов для {key} не поддерживается")
     return seeds

@@ -53,12 +53,22 @@ def _client(role: str, model: str | None):
 
 
 def cmd_seeds(args, corpus: Corpus):
-    from .seeds import build_seeds, extend_multihop
+    from .seeds import build_seeds, extend_multihop, extend_seeds
 
+    if args.extend:
+        per = {k: int(v) for k, v in (x.split("=") for x in args.extend.split(","))}
+        new = extend_seeds(corpus, per)
+        with _work_lock():
+            existing = read_jsonl(SEEDS)
+            have = {s["seed_id"] for s in existing}
+            extra = [s for s in new if s["seed_id"] not in have]
+            write_jsonl(SEEDS, existing + extra)
+        print(f"Добавлено сидов: {len(extra)} {dict(Counter(s['dataset_id'] + '/' + s['stratum'] for s in extra))} → {SEEDS}")
+        return
     if args.extend_multihop:
         per = dict(zip(("cross_reference", "term_usage", "same_document"),
                        (int(x) for x in args.extend_multihop.split(","))))
-        new = extend_multihop(corpus, per)
+        new = extend_multihop(corpus, per, read_jsonl(SEEDS))
         with _work_lock():
             existing = read_jsonl(SEEDS)
             have = {s["seed_id"] for s in existing}
@@ -106,6 +116,9 @@ def cmd_generate(args, corpus: Corpus):
                 per[(s["dataset_id"], s["stratum"])] += 1
                 limited.append(s)
         seeds = limited
+    if getattr(args, "only_new", False) and CANDIDATES.exists():
+        done = {c["candidate_id"] for c in read_jsonl(CANDIDATES)}
+        seeds = [s for s in seeds if s["seed_id"] not in done]
     needs_llm = any(s["question_type"] != "nonexistent_reference" for s in seeds)
     client = _client("gen", args.model) if needs_llm else None
     print(f"Генерация {len(seeds)} кандидатов моделью {client.config.model if client else 'template'}", file=sys.stderr)
@@ -332,6 +345,8 @@ def main(argv=None):
     sd = sub.add_parser("seeds", help="выбрать фрагменты-сиды (детерминированно, без LLM)")
     sd.add_argument("--extend-multihop", metavar="XR,TU,SD",
                     help="добавить сиды multihop: число для cross_reference,term_usage,same_document")
+    sd.add_argument("--extend", metavar="DS/STRATUM=N,...",
+                    help="добавить сиды: scope/comparison, hallucination/near_miss, hallucination/false_premise")
     sub.add_parser("check-llm", help="проверить доступность и ответы моделей из .env")
 
     g = sub.add_parser("generate", help="сгенерировать кандидатов LLM")
@@ -341,6 +356,7 @@ def main(argv=None):
     g.add_argument("--oversample", type=float, help="сидов на страту = ceil(квота × X), например 1.35")
     g.add_argument("--strata", help="только эти страты: stratum или dataset/stratum через запятую")
     g.add_argument("--workers", type=int, default=1)
+    g.add_argument("--only-new", action="store_true", help="пропустить сиды, по которым кандидат уже есть")
 
     v = sub.add_parser("verify", help="автопроверки + LLM-рецензия эталонов")
     v.add_argument("--datasets", default="all")
