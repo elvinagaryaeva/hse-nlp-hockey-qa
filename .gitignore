@@ -10,3 +10,7 @@ __pycache__/
 /data/processed/*
 !/data/processed/.gitkeep
 /data/handoff/
+# Блок 2: наборы, кандидаты, кэш LLM и протоколы содержат цитаты из PDF — только локально
+/data/benchmark/
+/experiments/runs/
+/experiments/cache/
