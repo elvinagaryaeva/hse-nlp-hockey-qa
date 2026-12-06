@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import PropertyMock, patch
+from unittest.mock import Mock, PropertyMock, patch
 
 import numpy as np
 from src.assistants import REGISTRY, create_assistant
@@ -102,6 +102,26 @@ class Tests(unittest.TestCase):
         self.assertEqual(a.answer("xyz")["sources"], [])
         with self.assertRaises(ValueError):
             a.answer(" ", top_k=0)
+
+    def test_retries_invalid_answer_format(self):
+        client = Mock()
+        client.chat_json.side_effect = [
+            {"answer": "Синий", "status": "ok"},
+            {"answer": "Синий", "status": "answered", "citations": ["demo-0"]},
+        ]
+        assistant = create_assistant("bm25", corpus_dir=self.folder, client=client)
+        with patch.object(assistant.index, "search", return_value=["demo-0"]):
+            answer = assistant.answer("жетон")
+        self.assertEqual(answer["answer"], "Синий")
+        self.assertEqual(answer["citations"], ["demo-0"])
+        self.assertIn("поле status", client.chat_json.call_args.args[0])
+
+    def test_rerank_repairs_invalid_ids_using_positions(self):
+        client = Mock()
+        client.chat_json.side_effect = [{"ranking": ["unknown"]}, {"ranking": [2, 2, 99]}]
+        assistant = create_assistant("rerank", corpus_dir=self.folder, client=client)
+        with patch.object(assistant.index, "search", return_value=["demo-0", "demo-1"]):
+            self.assertEqual(assistant.retrieve("жетон", 2), ["demo-1", "demo-0"])
 
     def test_fusion(self):
         self.assertEqual(fuse(["a", "b"], ["b", "c"])[0], "b")
